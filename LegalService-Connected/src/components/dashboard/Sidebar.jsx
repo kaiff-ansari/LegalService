@@ -23,8 +23,8 @@ export default function Sidebar({ menuGroups, activePath, onNavigate, onLogout }
                       onClick={() => onNavigate(item.path)}
                       className={`w-full text-left flex items-center gap-3 px-6 py-3 text-sm font-medium transition-all border-l-[3px]
                         ${isActive
-                          ? "bg-amber-500/10 text-[#c9a24d] border-[#c9a24d]"
-                          : "text-[#cbd5e1] border-transparent hover:bg-white/5 hover:text-white"
+                          ? "bg-white/10 text-[#c9a24d] border-[#c9a24d] rounded-tr-xl rounded-br-xl"
+                          : "text-[#cbd5e1] border-transparent hover:bg-white/10 hover:text-white"
                         }`}
                     >
                       <span className="text-base w-5 text-center">{item.icon}</span>

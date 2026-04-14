@@ -38,6 +38,10 @@ const caseSchema = new mongoose.Schema(
       required: true,
     },
 
+    caseFileDate: {
+      type: Date,
+    },
+
     nextDate: {
       type: Date,
     },
@@ -62,14 +66,14 @@ const caseSchema = new mongoose.Schema(
       default: "Filing",
     },
 
-    
+
     caseFiles: [
       {
         fileName: { type: String },
         filePath: { type: String },
         uploadedBy: {
           type: mongoose.Schema.Types.ObjectId,
-          ref: "User"        
+          ref: "User"
         },
         uploadedAt: {
           type: Date,
@@ -78,46 +82,46 @@ const caseSchema = new mongoose.Schema(
       }
     ],
 
-   legalResources: [
-    {
+    legalResources: [
+      {
         fileName: { type: String },
         filePath: { type: String },
-        fileId: { type: String },       
+        fileId: { type: String },
         description: { type: String },
         uploadedBy: {
-            type: mongoose.Schema.Types.ObjectId,
-            ref: "User"
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "User"
         },
         uploadedAt: {
-            type: Date,
-            default: Date.now
+          type: Date,
+          default: Date.now
         }
-    }
-],
+      }
+    ],
 
-    
+
     client: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "User",            
+      ref: "User",
       required: true,
     },
 
-    
+
     assignedTo: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "User",            
+      ref: "User",
     },
 
-   
+
     assignedRole: {
       type: String,
-      enum: ["intern", "associate", "student"],  
+      enum: ["intern", "associate", "student"],
     },
 
-    
+
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "User",            
+      ref: "User",
       required: true,
     },
 

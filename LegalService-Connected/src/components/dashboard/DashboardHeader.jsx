@@ -55,7 +55,7 @@ export default function DashboardHeader({
           value={searchVal}
           onChange={handleSearch}
           placeholder={searchPlaceholder}
-          className="w-full pl-9 pr-4 py-2.5 border border-gray-200 rounded-lg bg-gray-50 text-sm focus:outline-none focus:border-[#c9a24d] focus:bg-white focus:ring-2 focus:ring-amber-100 transition-all"
+          className="w-full pl-9 pr-4 py-2.5 border border-gray-200 rounded-xl bg-gray-50 text-sm focus:outline-none focus:border-[#c9a24d] focus:bg-white focus:ring-0 transition-all shadow-sm"
         />
         {searchVal && (
           <button

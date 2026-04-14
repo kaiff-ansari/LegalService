@@ -17,6 +17,49 @@ const userSchema = new mongoose.Schema(
       trim: true
     },
 
+    phone: {
+      type: String,
+      trim: true,
+      required: function () {
+        return ["intern", "associate", "student"].includes(this.role);
+      }
+    },
+
+    address: {
+      type: String,
+      trim: true,
+      required: function () {
+        return ["intern", "associate", "student"].includes(this.role);
+      }
+    },
+
+    guardianPhone: {
+      type: String,
+      trim: true
+    },
+
+    pincode: {
+      type: String,
+      trim: true,
+      required: function () {
+        return ["intern", "associate", "student"].includes(this.role);
+      }
+    },
+
+    aadharImage: {
+      fileName: String,
+      contentType: String,
+      data: Buffer
+    },
+
+    resetPasswordToken: {
+      type: String
+    },
+
+    resetPasswordExpires: {
+      type: Date
+    },
+
     password: {
       type: String,
       required: true,

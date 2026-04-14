@@ -9,23 +9,23 @@ const MENU_GROUPS = [
   {
     label: "Team Management",
     items: [
-      { path: "interns",     icon: "🎓", label: "Intern List" },
+      { path: "interns", icon: "🎓", label: "Intern List" },
       { path: "usercontrol", icon: "🛡️", label: "User Control" },
     ],
   },
   {
     label: "Case Management",
     items: [
-      { path: "requests",   icon: "📥", label: "Case Requests" },
-      { path: "allcases",   icon: "⚖️", label: "All Cases" },
-      { path: "upcoming",   icon: "📅", label: "Upcoming Hearings" },
+      { path: "requests", icon: "📥", label: "Case Requests" },
+      { path: "allcases", icon: "⚖️", label: "All Cases" },
+      { path: "upcoming", icon: "📅", label: "Upcoming Hearings" },
       { path: "createcase", icon: "➕", label: "Create Case" },
     ],
   },
   {
     label: "Content",
     items: [
-      { path: "blogs",   icon: "📰", label: "Blogs" },
+      { path: "blogs", icon: "📰", label: "Blogs" },
       { path: "courses", icon: "🎓", label: "Courses" },
     ],
   },
@@ -44,14 +44,14 @@ function ErrorMsg({ msg }) {
   return <div className="bg-red-50 text-red-600 rounded-xl p-4 text-sm">{msg}</div>;
 }
 function statusColor(s) {
-  return { Active:"bg-green-100 text-green-700", Closed:"bg-gray-100 text-gray-600", Inactive:"bg-yellow-100 text-yellow-700", Pending:"bg-yellow-100 text-yellow-700" }[s] || "bg-gray-100 text-gray-500";
+  return { Active: "bg-green-100 text-green-700", Closed: "bg-gray-100 text-gray-600", Inactive: "bg-yellow-100 text-yellow-700", Pending: "bg-yellow-100 text-yellow-700" }[s] || "bg-gray-100 text-gray-500";
 }
 
 // ─── OVERVIEW ─────────────────────────────────────────────────────────────────
 function OverviewPage({ onNavigate }) {
-  const [stats, setStats]       = useState({ cases: 0, interns: 0, clients: 0, requests: 0 });
+  const [stats, setStats] = useState({ cases: 0, interns: 0, clients: 0, requests: 0 });
   const [upcoming, setUpcoming] = useState([]);
-  const [loading, setLoading]   = useState(true);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     Promise.all([
@@ -62,14 +62,14 @@ function OverviewPage({ onNavigate }) {
     ]).then(([casesRes, internsRes, clientsRes, svcRes]) => {
       const allCases = casesRes.cases || [];
       setStats({
-        cases:    allCases.length,
-        interns:  internsRes.users?.length || 0,
-        clients:  clientsRes.users?.length || 0,
+        cases: allCases.length,
+        interns: internsRes.users?.length || 0,
+        clients: clientsRes.users?.length || 0,
         requests: svcRes.serviceRequests?.filter(r => r.status === "Pending").length || 0,
       });
 
       // Upcoming hearings in next 7 days
-      const now  = Date.now();
+      const now = Date.now();
       const week = now + 7 * 24 * 60 * 60 * 1000;
       const soon = allCases
         .filter(c => c.nextDate && new Date(c.nextDate) >= now && new Date(c.nextDate) <= week)
@@ -79,10 +79,10 @@ function OverviewPage({ onNavigate }) {
   }, []);
 
   const cards = [
-    { icon: "👥", label: "Total Interns",  value: String(stats.interns),  color: "blue"  },
-    { icon: "⚖️", label: "Active Cases",   value: String(stats.cases),    color: "gold"  },
-    { icon: "❗", label: "New Requests",   value: String(stats.requests), color: "red"   },
-    { icon: "💼", label: "Total Clients",  value: String(stats.clients),  color: "green" },
+    { icon: "👥", label: "Total Interns", value: String(stats.interns), color: "blue" },
+    { icon: "⚖️", label: "Active Cases", value: String(stats.cases), color: "gold" },
+    { icon: "❗", label: "New Requests", value: String(stats.requests), color: "red" },
+    { icon: "💼", label: "Total Clients", value: String(stats.clients), color: "green" },
   ];
 
   return (
@@ -137,9 +137,9 @@ function OverviewPage({ onNavigate }) {
 
 // ─── UPCOMING HEARINGS ────────────────────────────────────────────────────────
 function UpcomingHearingsPage() {
-  const [cases, setCases]     = useState([]);
+  const [cases, setCases] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter]   = useState("all"); // all | today | week | month
+  const [filter, setFilter] = useState("all"); // all | today | week | month
   const [uploadMap, setUploadMap] = useState({}); // caseId → file
   const [uploading, setUploading] = useState({});
   const [nextDateMap, setNextDateMap] = useState({});
@@ -153,15 +153,15 @@ function UpcomingHearingsPage() {
           .sort((a, b) => new Date(a.nextDate) - new Date(b.nextDate));
         setCases(sorted);
       })
-      .catch(() => {})
+      .catch(() => { })
       .finally(() => setLoading(false));
   }, []);
 
-  const now   = Date.now();
+  const now = Date.now();
   const filtered = cases.filter(c => {
     const d = new Date(c.nextDate);
     if (filter === "today") return d.toDateString() === new Date().toDateString();
-    if (filter === "week")  return d >= now && d <= now + 7  * 86400000;
+    if (filter === "week") return d >= now && d <= now + 7 * 86400000;
     if (filter === "month") return d >= now && d <= now + 30 * 86400000;
     return true;
   });
@@ -173,7 +173,7 @@ function UpcomingHearingsPage() {
     try {
       await caseApi.uploadLegalResource(caseId, file);
       alert("Legal document uploaded!");
-      setUploadMap(m => { const n = {...m}; delete n[caseId]; return n; });
+      setUploadMap(m => { const n = { ...m }; delete n[caseId]; return n; });
     } catch (e) { alert(e.message); }
     finally { setUploading(u => ({ ...u, [caseId]: false })); }
   };
@@ -185,7 +185,7 @@ function UpcomingHearingsPage() {
     try {
       await caseApi.updateNextDate(caseId, date);
       setCases(prev => prev.map(c => c._id === caseId ? { ...c, nextDate: date } : c));
-      setNextDateMap(m => { const n = {...m}; delete n[caseId]; return n; });
+      setNextDateMap(m => { const n = { ...m }; delete n[caseId]; return n; });
       alert("Hearing date updated!");
     } catch (e) { alert(e.message); }
     finally { setUpdatingDate(u => ({ ...u, [caseId]: false })); }
@@ -195,16 +195,16 @@ function UpcomingHearingsPage() {
 
   const urgencyColor = (d) => {
     const days = daysUntil(d);
-    if (days < 0)  return "bg-gray-100 text-gray-500";
+    if (days < 0) return "bg-gray-100 text-gray-500";
     if (days === 0) return "bg-red-100 text-red-700";
-    if (days <= 3)  return "bg-orange-100 text-orange-700";
-    if (days <= 7)  return "bg-yellow-100 text-yellow-700";
+    if (days <= 3) return "bg-orange-100 text-orange-700";
+    if (days <= 7) return "bg-yellow-100 text-yellow-700";
     return "bg-green-100 text-green-700";
   };
 
   const urgencyLabel = (d) => {
     const days = daysUntil(d);
-    if (days < 0)  return "Past";
+    if (days < 0) return "Past";
     if (days === 0) return "Today!";
     if (days === 1) return "Tomorrow!";
     return `${days} days`;
@@ -218,7 +218,7 @@ function UpcomingHearingsPage() {
           <p className="text-sm text-gray-400 mt-1">Cases sorted by next hearing date. Upload legal documents here.</p>
         </div>
         <div className="flex gap-2">
-          {["all","today","week","month"].map(f => (
+          {["all", "today", "week", "month"].map(f => (
             <button key={f} onClick={() => setFilter(f)}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition-colors ${filter === f ? "bg-[#0f172a] text-white" : "bg-white border border-gray-200 text-gray-600 hover:border-gray-300"}`}
             >{f === "all" ? "All" : f === "today" ? "Today" : f === "week" ? "This Week" : "This Month"}</button>
@@ -248,6 +248,7 @@ function UpcomingHearingsPage() {
                   <p className="text-sm text-gray-400 mt-0.5">
                     {c.court} · Judge: {c.judge}
                     {c.client && <span> · Client: <strong>{c.client.username}</strong></span>}
+                    {c.caseFileDate && <span> · Case File: {new Date(c.caseFileDate).toLocaleDateString("en-IN")}</span>}
                   </p>
                 </div>
                 <div className="text-right">
@@ -303,6 +304,21 @@ function UpcomingHearingsPage() {
                 </div>
               </div>
 
+              {/* Case files uploaded by intern/associate */}
+              {c.caseFiles?.length > 0 && (
+                <div className="mt-3 pt-3 border-t border-gray-50">
+                  <p className="text-xs font-semibold text-gray-400 mb-2">Case Updates ({c.caseFiles.length})</p>
+                  <div className="flex flex-wrap gap-2">
+                    {c.caseFiles.map((f, i) => (
+                      <a key={i} href={f.filePath} target="_blank" rel="noopener noreferrer"
+                        className="text-xs bg-green-50 text-green-700 hover:bg-green-100 px-3 py-1 rounded-lg transition-colors flex items-center gap-1">
+                        📎 {f.fileName}
+                        {f.uploadedBy?.username && <span className="text-[10px] text-gray-500">by {f.uploadedBy.username}</span>}
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
               {/* Legal Resources already uploaded */}
               {c.legalResources?.length > 0 && (
                 <div className="mt-3 pt-3 border-t border-gray-50">
@@ -327,13 +343,13 @@ function UpcomingHearingsPage() {
 
 // ─── ALL CASES (with date sort + search + legal doc upload) ───────────────────
 function AllCasesPage({ searchQuery }) {
-  const [cases, setCases]     = useState([]);
+  const [cases, setCases] = useState([]);
   const [allCases, setAllCases] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError]     = useState("");
-  const [assignMap, setAssignMap]   = useState({});
-  const [staff, setStaff]     = useState([]);
-  const [sortBy, setSortBy]   = useState("nextDate"); // nextDate | caseDate | title
+  const [error, setError] = useState("");
+  const [assignMap, setAssignMap] = useState({});
+  const [staff, setStaff] = useState([]);
+  const [sortBy, setSortBy] = useState("nextDate"); // nextDate | caseDate | title
   const [sortDir, setSortDir] = useState("asc");
   const [uploadMap, setUploadMap] = useState({});
   const [uploading, setUploading] = useState({});
@@ -404,7 +420,7 @@ function AllCasesPage({ searchQuery }) {
     try {
       await caseApi.uploadLegalResource(caseId, file);
       alert("Legal document uploaded!");
-      setUploadMap(m => { const n = {...m}; delete n[caseId]; return n; });
+      setUploadMap(m => { const n = { ...m }; delete n[caseId]; return n; });
       // Refresh
       const res = await caseApi.getAll();
       setAllCases(res.cases || []);
@@ -413,7 +429,7 @@ function AllCasesPage({ searchQuery }) {
   };
 
   if (loading) return <Loader />;
-  if (error)   return <ErrorMsg msg={error} />;
+  if (error) return <ErrorMsg msg={error} />;
 
   return (
     <div>
@@ -426,7 +442,7 @@ function AllCasesPage({ searchQuery }) {
         </div>
         <div className="flex items-center gap-2 text-xs text-gray-500">
           Sort by:
-          {["nextDate","caseDate","title"].map(col => (
+          {["nextDate", "caseDate", "title"].map(col => (
             <button key={col} onClick={() => toggleSort(col)}
               className={`px-2.5 py-1.5 rounded-lg border font-semibold transition-colors ${sortBy === col ? "bg-[#0f172a] text-white border-[#0f172a]" : "bg-white border-gray-200 text-gray-600 hover:border-gray-300"}`}
             >
@@ -472,6 +488,7 @@ function AllCasesPage({ searchQuery }) {
 
                 <div className="flex flex-col text-right text-xs text-gray-400 gap-0.5">
                   {c.caseDate && <span>Filed: {new Date(c.caseDate).toLocaleDateString("en-IN")}</span>}
+                  {c.caseFileDate && <span>Case File Date: {new Date(c.caseFileDate).toLocaleDateString("en-IN")}</span>}
                   {c.nextDate && (
                     <span className="font-semibold text-[#0f172a]">
                       Hearing: {new Date(c.nextDate).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
@@ -541,6 +558,22 @@ function AllCasesPage({ searchQuery }) {
                     </div>
                   </div>
 
+                  {/* Existing case file uploads by intern/associate */}
+                  {c.caseFiles?.length > 0 && (
+                    <div>
+                      <p className="text-xs font-semibold text-gray-500 mb-2">Case Updates ({c.caseFiles.length})</p>
+                      <div className="flex flex-wrap gap-2">
+                        {c.caseFiles.map((f, i) => (
+                          <a key={i} href={f.filePath} target="_blank" rel="noopener noreferrer"
+                            className="text-xs bg-green-50 text-green-700 hover:bg-green-100 px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1">
+                            📎 {f.fileName}
+                            {f.uploadedBy?.username && <span className="text-[10px] text-gray-500">by {f.uploadedBy.username}</span>}
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
                   {/* Existing legal resources */}
                   {c.legalResources?.length > 0 && (
                     <div>
@@ -569,12 +602,12 @@ function AllCasesPage({ searchQuery }) {
 // ─── CREATE CASE ──────────────────────────────────────────────────────────────
 function CreateCasePage() {
   const [clients, setClients] = useState([]);
-  const [form, setForm] = useState({ caseFileNumber: "", title: "", description: "", judge: "", court: "", caseDate: "", nextDate: "", deal: "", stageCase: "Filing", client: "" });
+  const [form, setForm] = useState({ caseFileNumber: "", title: "", description: "", judge: "", court: "", caseDate: "", caseFileDate: "", nextDate: "", deal: "", stageCase: "Filing", client: "" });
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState("");
-  const [error, setError]     = useState("");
+  const [error, setError] = useState("");
 
-  useEffect(() => { userApi.getAll("client").then(r => setClients(r.users || [])).catch(() => {}); }, []);
+  useEffect(() => { userApi.getAll("client").then(r => setClients(r.users || [])).catch(() => { }); }, []);
 
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
   const inputCls = "w-full px-4 py-3 border border-gray-200 rounded-lg text-sm bg-gray-50 focus:border-[#C9A24D] focus:bg-white focus:outline-none transition-all";
@@ -584,7 +617,7 @@ function CreateCasePage() {
     try {
       await caseApi.create({ ...form, deal: Number(form.deal) });
       setSuccess("Case created successfully!");
-      setForm({ caseFileNumber: "", title: "", description: "", judge: "", court: "", caseDate: "", nextDate: "", deal: "", stageCase: "Filing", client: "" });
+      setForm({ caseFileNumber: "", title: "", description: "", judge: "", court: "", caseDate: "", caseFileDate: "", nextDate: "", deal: "", stageCase: "Filing", client: "" });
     } catch (e) { setError(e.message); }
     finally { setLoading(false); }
   };
@@ -596,7 +629,7 @@ function CreateCasePage() {
         <p className="text-sm text-gray-400 mt-1">Fill in details to open a new case file.</p>
       </div>
       <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-8 max-w-2xl">
-        {error   && <div className="bg-red-50 text-red-600 rounded-lg p-3 text-sm mb-6">{error}</div>}
+        {error && <div className="bg-red-50 text-red-600 rounded-lg p-3 text-sm mb-6">{error}</div>}
         {success && <div className="bg-green-50 text-green-600 rounded-lg p-3 text-sm mb-6">{success}</div>}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div><label className="text-xs font-semibold text-gray-500 mb-1 block">Case File Number *</label><input className={inputCls} value={form.caseFileNumber} onChange={e => set("caseFileNumber", e.target.value)} /></div>
@@ -605,12 +638,13 @@ function CreateCasePage() {
           <div><label className="text-xs font-semibold text-gray-500 mb-1 block">Judge *</label><input className={inputCls} value={form.judge} onChange={e => set("judge", e.target.value)} /></div>
           <div><label className="text-xs font-semibold text-gray-500 mb-1 block">Court *</label><input className={inputCls} value={form.court} onChange={e => set("court", e.target.value)} /></div>
           <div><label className="text-xs font-semibold text-gray-500 mb-1 block">Case Date *</label><input type="date" className={inputCls} value={form.caseDate} onChange={e => set("caseDate", e.target.value)} /></div>
+          <div><label className="text-xs font-semibold text-gray-500 mb-1 block">Case File Date</label><input type="date" className={inputCls} value={form.caseFileDate} onChange={e => set("caseFileDate", e.target.value)} /></div>
           <div><label className="text-xs font-semibold text-gray-500 mb-1 block">Next Hearing Date</label><input type="date" className={inputCls} value={form.nextDate} onChange={e => set("nextDate", e.target.value)} /></div>
           <div><label className="text-xs font-semibold text-gray-500 mb-1 block">Deal Amount (₹)</label><input type="number" className={inputCls} value={form.deal} onChange={e => set("deal", e.target.value)} /></div>
           <div>
             <label className="text-xs font-semibold text-gray-500 mb-1 block">Stage *</label>
             <select className={inputCls} value={form.stageCase} onChange={e => set("stageCase", e.target.value)}>
-              {["Filing","Under Investigation","Pre-Trial","Trial","Judgement","Closed","Appeal"].map(s => <option key={s}>{s}</option>)}
+              {["Filing", "Under Investigation", "Pre-Trial", "Trial", "Judgement", "Closed", "Appeal"].map(s => <option key={s}>{s}</option>)}
             </select>
           </div>
           <div className="sm:col-span-2">
@@ -631,17 +665,17 @@ function CreateCasePage() {
 
 // ─── INTERNS PAGE ─────────────────────────────────────────────────────────────
 function InternsPage({ searchQuery }) {
-  const [interns, setInterns]   = useState([]);
-  const [loading, setLoading]   = useState(true);
-  const [error, setError]       = useState("");
+  const [interns, setInterns] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [showCreate, setShowCreate] = useState(false);
-  const [form, setForm]         = useState({ username: "", email: "", password: "", role: "intern" });
+  const [form, setForm] = useState({ username: "", email: "", password: "", role: "intern", phone: "", address: "", pincode: "" });
   const [creating, setCreating] = useState(false);
 
   const fetchInterns = () => {
     setLoading(true);
     Promise.all([userApi.getAll("intern"), userApi.getAll("associate")])
-      .then(([i, a]) => setInterns([...(i.users||[]), ...(a.users||[])]))
+      .then(([i, a]) => setInterns([...(i.users || []), ...(a.users || [])]))
       .catch(e => setError(e.message))
       .finally(() => setLoading(false));
   };
@@ -655,12 +689,15 @@ function InternsPage({ searchQuery }) {
   });
 
   const handleCreate = async () => {
-    if (!form.username || !form.email || !form.password) return alert("All fields required");
+    const requiresContact = ["intern", "associate", "student"].includes(form.role);
+    if (!form.username || !form.email || !form.password || (requiresContact && (!form.phone || !form.address || !form.pincode))) {
+      return alert("Name, email, password, phone, address and pincode are required for this account");
+    }
     setCreating(true);
     try {
       await userApi.create(form);
       setShowCreate(false);
-      setForm({ username: "", email: "", password: "", role: "intern" });
+      setForm({ username: "", email: "", password: "", role: "intern", phone: "", address: "", pincode: "" });
       fetchInterns();
     } catch (e) { alert(e.message); }
     finally { setCreating(false); }
@@ -672,7 +709,7 @@ function InternsPage({ searchQuery }) {
     catch (e) { alert(e.message); }
   };
 
-  const roleColor = r => ({ intern:"bg-blue-100 text-blue-700", associate:"bg-purple-100 text-purple-700" }[r] || "bg-gray-100 text-gray-600");
+  const roleColor = r => ({ intern: "bg-blue-100 text-blue-700", associate: "bg-purple-100 text-purple-700" }[r] || "bg-gray-100 text-gray-600");
 
   return (
     <div>
@@ -687,15 +724,22 @@ function InternsPage({ searchQuery }) {
         <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6 mb-6 max-w-lg">
           <h3 className="font-semibold text-[#0f172a] mb-4">Add New Team Member</h3>
           <div className="space-y-3">
-            <input className="w-full px-4 py-3 border border-gray-200 rounded-lg text-sm" placeholder="Full Name" value={form.username} onChange={e => setForm(f => ({...f, username: e.target.value}))} />
-            <input className="w-full px-4 py-3 border border-gray-200 rounded-lg text-sm" placeholder="Email" value={form.email} onChange={e => setForm(f => ({...f, email: e.target.value}))} />
-            <input type="password" className="w-full px-4 py-3 border border-gray-200 rounded-lg text-sm" placeholder="Password" value={form.password} onChange={e => setForm(f => ({...f, password: e.target.value}))} />
-            <select className="w-full px-4 py-3 border border-gray-200 rounded-lg text-sm" value={form.role} onChange={e => setForm(f => ({...f, role: e.target.value}))}>
+            <input className="w-full px-4 py-3 border border-gray-200 rounded-lg text-sm" placeholder="Full Name" value={form.username} onChange={e => setForm(f => ({ ...f, username: e.target.value }))} />
+            <input className="w-full px-4 py-3 border border-gray-200 rounded-lg text-sm" placeholder="Email" value={form.email} onChange={e => setForm(f => ({ ...f, email: e.target.value }))} />
+            <input type="password" className="w-full px-4 py-3 border border-gray-200 rounded-lg text-sm" placeholder="Password" value={form.password} onChange={e => setForm(f => ({ ...f, password: e.target.value }))} />
+            <select className="w-full px-4 py-3 border border-gray-200 rounded-lg text-sm" value={form.role} onChange={e => setForm(f => ({ ...f, role: e.target.value }))}>
               <option value="intern">Intern</option>
               <option value="associate">Associate</option>
               <option value="client">Client</option>
               <option value="student">Student</option>
             </select>
+            {["intern", "associate", "student"].includes(form.role) && (
+              <>
+                <input className="w-full px-4 py-3 border border-gray-200 rounded-lg text-sm" placeholder="Phone Number *" value={form.phone} onChange={e => setForm(f => ({ ...f, phone: e.target.value }))} />
+                <input className="w-full px-4 py-3 border border-gray-200 rounded-lg text-sm" placeholder="Address *" value={form.address} onChange={e => setForm(f => ({ ...f, address: e.target.value }))} />
+                <input className="w-full px-4 py-3 border border-gray-200 rounded-lg text-sm" placeholder="Pincode *" value={form.pincode} onChange={e => setForm(f => ({ ...f, pincode: e.target.value }))} />
+              </>
+            )}
           </div>
           <div className="flex gap-2 mt-4">
             <button onClick={handleCreate} disabled={creating} className="bg-[#0f172a] text-white px-4 py-2 rounded-lg text-sm font-semibold disabled:opacity-50">{creating ? "Creating…" : "Create"}</button>
@@ -738,16 +782,16 @@ function InternsPage({ searchQuery }) {
 
 // ─── USER CONTROL ─────────────────────────────────────────────────────────────
 function UserControlPage({ searchQuery }) {
-  const [users, setUsers]       = useState([]);
-  const [loading, setLoading]   = useState(true);
-  const [filter, setFilter]     = useState("all");
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState("all");
   const [showCreate, setShowCreate] = useState(false);
-  const [form, setForm]         = useState({ username: "", email: "", password: "", role: "client" });
+  const [form, setForm] = useState({ username: "", email: "", password: "", role: "client", phone: "", address: "", pincode: "" });
   const [creating, setCreating] = useState(false);
 
   const fetchUsers = () => {
     setLoading(true);
-    userApi.getAll().then(r => setUsers(r.users || [])).catch(() => {}).finally(() => setLoading(false));
+    userApi.getAll().then(r => setUsers(r.users || [])).catch(() => { }).finally(() => setLoading(false));
   };
 
   useEffect(fetchUsers, []);
@@ -759,24 +803,27 @@ function UserControlPage({ searchQuery }) {
   };
 
   const handleCreate = async () => {
-    if (!form.username || !form.email || !form.password) return alert("All fields required");
+    const requiresContact = ["intern", "associate", "student"].includes(form.role);
+    if (!form.username || !form.email || !form.password || (requiresContact && (!form.phone || !form.address || !form.pincode))) {
+      return alert("Name, email, password, phone, address and pincode are required for this account");
+    }
     setCreating(true);
     try {
       await userApi.create(form);
       setShowCreate(false);
-      setForm({ username: "", email: "", password: "", role: "client" });
+      setForm({ username: "", email: "", password: "", role: "client", phone: "", address: "", pincode: "" });
       fetchUsers();
     } catch (e) { alert(e.message); }
     finally { setCreating(false); }
   };
 
   const roleColor = r => ({
-    admin:"bg-red-100 text-red-700", techadmin:"bg-orange-100 text-orange-700",
-    intern:"bg-blue-100 text-blue-700", associate:"bg-purple-100 text-purple-700",
-    client:"bg-green-100 text-green-700", student:"bg-yellow-100 text-yellow-700",
+    admin: "bg-red-100 text-red-700", techadmin: "bg-orange-100 text-orange-700",
+    intern: "bg-blue-100 text-blue-700", associate: "bg-purple-100 text-purple-700",
+    client: "bg-green-100 text-green-700", student: "bg-yellow-100 text-yellow-700",
   }[r] || "bg-gray-100 text-gray-600");
 
-  const roles = ["all","admin","intern","associate","client","student","techadmin"];
+  const roles = ["all", "admin", "intern", "associate", "client", "student", "techadmin"];
 
   const filtered = users.filter(u => {
     const matchRole = filter === "all" || u.role === filter;
@@ -799,15 +846,22 @@ function UserControlPage({ searchQuery }) {
         <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6 mb-6 max-w-lg">
           <h3 className="font-semibold text-[#0f172a] mb-4">Create New User</h3>
           <div className="space-y-3">
-            <input className="w-full px-4 py-3 border border-gray-200 rounded-lg text-sm" placeholder="Full Name" value={form.username} onChange={e => setForm(f => ({...f, username: e.target.value}))} />
-            <input className="w-full px-4 py-3 border border-gray-200 rounded-lg text-sm" placeholder="Email" value={form.email} onChange={e => setForm(f => ({...f, email: e.target.value}))} />
-            <input type="password" className="w-full px-4 py-3 border border-gray-200 rounded-lg text-sm" placeholder="Password" value={form.password} onChange={e => setForm(f => ({...f, password: e.target.value}))} />
-            <select className="w-full px-4 py-3 border border-gray-200 rounded-lg text-sm" value={form.role} onChange={e => setForm(f => ({...f, role: e.target.value}))}>
+            <input className="w-full px-4 py-3 border border-gray-200 rounded-lg text-sm" placeholder="Full Name" value={form.username} onChange={e => setForm(f => ({ ...f, username: e.target.value }))} />
+            <input className="w-full px-4 py-3 border border-gray-200 rounded-lg text-sm" placeholder="Email" value={form.email} onChange={e => setForm(f => ({ ...f, email: e.target.value }))} />
+            <input type="password" className="w-full px-4 py-3 border border-gray-200 rounded-lg text-sm" placeholder="Password" value={form.password} onChange={e => setForm(f => ({ ...f, password: e.target.value }))} />
+            <select className="w-full px-4 py-3 border border-gray-200 rounded-lg text-sm" value={form.role} onChange={e => setForm(f => ({ ...f, role: e.target.value }))}>
               <option value="client">Client</option>
               <option value="intern">Intern</option>
               <option value="associate">Associate</option>
               <option value="student">Student</option>
             </select>
+            {["intern", "associate", "student"].includes(form.role) && (
+              <>
+                <input className="w-full px-4 py-3 border border-gray-200 rounded-lg text-sm" placeholder="Phone Number *" value={form.phone} onChange={e => setForm(f => ({ ...f, phone: e.target.value }))} />
+                <input className="w-full px-4 py-3 border border-gray-200 rounded-lg text-sm" placeholder="Address *" value={form.address} onChange={e => setForm(f => ({ ...f, address: e.target.value }))} />
+                <input className="w-full px-4 py-3 border border-gray-200 rounded-lg text-sm" placeholder="Pincode *" value={form.pincode} onChange={e => setForm(f => ({ ...f, pincode: e.target.value }))} />
+              </>
+            )}
           </div>
           <div className="flex gap-2 mt-4">
             <button onClick={handleCreate} disabled={creating} className="bg-[#0f172a] text-white px-4 py-2 rounded-lg text-sm font-semibold disabled:opacity-50">{creating ? "Creating…" : "Create"}</button>
@@ -833,7 +887,7 @@ function UserControlPage({ searchQuery }) {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-gray-100 bg-gray-50">
-                  {["Name","Email","Role","Joined","Actions"].map(h => (
+                  {["Name", "Email", "Role", "Joined", "Actions"].map(h => (
                     <th key={h} className="text-left px-6 py-3 text-xs text-gray-400 uppercase tracking-wide font-semibold">{h}</th>
                   ))}
                 </tr>
@@ -864,10 +918,10 @@ function UserControlPage({ searchQuery }) {
 // ─── CASE REQUESTS ────────────────────────────────────────────────────────────
 function CaseRequestsPage() {
   const [requests, setRequests] = useState([]);
-  const [loading, setLoading]   = useState(true);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    serviceApi.getAll().then(r => setRequests(r.serviceRequests || [])).catch(() => {}).finally(() => setLoading(false));
+    serviceApi.getAll().then(r => setRequests(r.serviceRequests || [])).catch(() => { }).finally(() => setLoading(false));
   }, []);
 
   const handle = async (id, action) => {
@@ -879,7 +933,7 @@ function CaseRequestsPage() {
   };
 
   const pending = requests.filter(r => r.status === "Pending");
-  const sColor  = s => ({ Pending:"bg-yellow-100 text-yellow-700", Accepted:"bg-green-100 text-green-700", Rejected:"bg-red-100 text-red-700" }[s] || "bg-gray-100");
+  const sColor = s => ({ Pending: "bg-yellow-100 text-yellow-700", Accepted: "bg-green-100 text-green-700", Rejected: "bg-red-100 text-red-700" }[s] || "bg-gray-100");
 
   return (
     <div>
@@ -922,16 +976,16 @@ function CaseRequestsPage() {
 
 // ─── BLOGS ────────────────────────────────────────────────────────────────────
 function BlogsPage() {
-  const [blogs, setBlogs]       = useState([]);
-  const [loading, setLoading]   = useState(true);
+  const [blogs, setBlogs] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [showCreate, setShowCreate] = useState(false);
-  const [form, setForm]         = useState({ title: "", content: "" });
+  const [form, setForm] = useState({ title: "", content: "" });
   const [creating, setCreating] = useState(false);
   const [selected, setSelected] = useState(null);
 
   const fetchBlogs = () => {
     setLoading(true);
-    blogApi.getAll().then(r => setBlogs(r.blogs || [])).catch(() => {}).finally(() => setLoading(false));
+    blogApi.getAll().then(r => setBlogs(r.blogs || [])).catch(() => { }).finally(() => setLoading(false));
   };
 
   useEffect(fetchBlogs, []);
@@ -960,8 +1014,8 @@ function BlogsPage() {
         <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6 mb-6 max-w-2xl">
           <h3 className="font-semibold text-[#0f172a] mb-4">Write New Blog</h3>
           <div className="space-y-3">
-            <input className="w-full px-4 py-3 border border-gray-200 rounded-lg text-sm bg-gray-50 focus:border-[#C9A24D] focus:outline-none" placeholder="Blog Title" value={form.title} onChange={e => setForm(f => ({...f, title: e.target.value}))} />
-            <textarea className="w-full px-4 py-3 border border-gray-200 rounded-lg text-sm bg-gray-50 focus:border-[#C9A24D] focus:outline-none h-48 resize-none" placeholder="Write your blog content here…" value={form.content} onChange={e => setForm(f => ({...f, content: e.target.value}))} />
+            <input className="w-full px-4 py-3 border border-gray-200 rounded-lg text-sm bg-gray-50 focus:border-[#C9A24D] focus:outline-none" placeholder="Blog Title" value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} />
+            <textarea className="w-full px-4 py-3 border border-gray-200 rounded-lg text-sm bg-gray-50 focus:border-[#C9A24D] focus:outline-none h-48 resize-none" placeholder="Write your blog content here…" value={form.content} onChange={e => setForm(f => ({ ...f, content: e.target.value }))} />
           </div>
           <div className="flex gap-2 mt-4">
             <button onClick={handleCreate} disabled={creating} className="bg-[#0f172a] text-white px-4 py-2 rounded-lg text-sm font-semibold disabled:opacity-50">{creating ? "Publishing…" : "Publish"}</button>
@@ -1004,14 +1058,14 @@ function BlogsPage() {
 
 // ─── AUDIT ────────────────────────────────────────────────────────────────────
 function AuditPage() {
-  const [logs, setLogs]       = useState([]);
+  const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    logApi.getAll().then(r => setLogs(r.logs || [])).catch(() => {}).finally(() => setLoading(false));
+    logApi.getAll().then(r => setLogs(r.logs || [])).catch(() => { }).finally(() => setLoading(false));
   }, []);
 
-  const typeColor = t => ({ Success:"bg-green-100 text-green-700", Warning:"bg-yellow-100 text-yellow-700", Failed:"bg-red-100 text-red-700" }[t] || "bg-blue-100 text-blue-700");
+  const typeColor = t => ({ Success: "bg-green-100 text-green-700", Warning: "bg-yellow-100 text-yellow-700", Failed: "bg-red-100 text-red-700" }[t] || "bg-blue-100 text-blue-700");
 
   return (
     <div>
@@ -1022,7 +1076,7 @@ function AuditPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-gray-100 bg-gray-50">
-                  {["Time","User","Role","Action","Description","IP","Status"].map(h => (
+                  {["Time", "User", "Role", "Action", "Description", "IP", "Status"].map(h => (
                     <th key={h} className="text-left px-4 py-3 text-xs text-gray-400 uppercase tracking-wide font-semibold">{h}</th>
                   ))}
                 </tr>
@@ -1063,12 +1117,12 @@ function SubjectRow({ subject, index, courseId, onDelete }) {
   const [matsLoading, setMatsLoading] = useState(false);
 
   // Per-subject upload form — completely isolated
-  const [matTitle, setMatTitle]       = useState("");
-  const [matType, setMatType]         = useState("PDF");
-  const [matFile, setMatFile]         = useState(null);
-  const [lectureUrl, setLectureUrl]   = useState("");
-  const [uploading, setUploading]     = useState(false);
-  const [uploadMsg, setUploadMsg]     = useState({ type: "", text: "" });
+  const [matTitle, setMatTitle] = useState("");
+  const [matType, setMatType] = useState("PDF");
+  const [matFile, setMatFile] = useState(null);
+  const [lectureUrl, setLectureUrl] = useState("");
+  const [uploading, setUploading] = useState(false);
+  const [uploadMsg, setUploadMsg] = useState({ type: "", text: "" });
 
   const fileInputRef = useState(null);
 
@@ -1079,7 +1133,7 @@ function SubjectRow({ subject, index, courseId, onDelete }) {
       const r = await materialApi.getBySubject(subject._id);
       setMats(r.materials || []);
       setMatsLoaded(true);
-    } catch {}
+    } catch { }
     finally { setMatsLoading(false); }
   };
 
@@ -1162,18 +1216,18 @@ function SubjectRow({ subject, index, courseId, onDelete }) {
                   </div>
                   {mat.type === "PDF" && mat.fileUrl && (
                     <a href={mat.fileUrl} target="_blank" rel="noopener noreferrer"
-                       className="text-xs text-[#c9a24d] hover:underline font-semibold shrink-0">
+                      className="text-xs text-[#c9a24d] hover:underline font-semibold shrink-0">
                       Open PDF
                     </a>
                   )}
                   {mat.type === "Lecture" && mat.lectureUrl && (
                     <a href={mat.lectureUrl} target="_blank" rel="noopener noreferrer"
-                       className="text-xs text-[#c9a24d] hover:underline font-semibold shrink-0">
+                      className="text-xs text-[#c9a24d] hover:underline font-semibold shrink-0">
                       Open Link
                     </a>
                   )}
                   <button onClick={() => handleDeleteMat(mat._id)}
-                          className="text-xs text-red-400 hover:text-red-600 ml-1 shrink-0">🗑</button>
+                    className="text-xs text-red-400 hover:text-red-600 ml-1 shrink-0">🗑</button>
                 </li>
               ))}
             </ul>
@@ -1250,33 +1304,33 @@ function SubjectRow({ subject, index, courseId, onDelete }) {
 }
 
 function CoursesPage() {
-  const [courses, setCourses]       = useState([]);
-  const [loading, setLoading]       = useState(true);
-  const [view, setView]             = useState("list"); // "list" | "add" | "detail"
-  const [selected, setSelected]     = useState(null);
+  const [courses, setCourses] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [view, setView] = useState("list"); // "list" | "add" | "detail"
+  const [selected, setSelected] = useState(null);
 
   // Add-course form state — isolated from everything else
-  const [title, setTitle]           = useState("");
-  const [desc, setDesc]             = useState("");
-  const [price, setPrice]           = useState("");
-  const [discount, setDiscount]     = useState("0");
-  const [thumbnail, setThumbnail]   = useState("");
+  const [title, setTitle] = useState("");
+  const [desc, setDesc] = useState("");
+  const [price, setPrice] = useState("");
+  const [discount, setDiscount] = useState("0");
+  const [thumbnail, setThumbnail] = useState("");
   const [formLoading, setFormLoading] = useState(false);
-  const [formMsg, setFormMsg]       = useState({ type: "", text: "" });
+  const [formMsg, setFormMsg] = useState({ type: "", text: "" });
 
   // Subject state for detail view
-  const [subjects, setSubjects]     = useState([]);
+  const [subjects, setSubjects] = useState([]);
   const [subLoading, setSubLoading] = useState(false);
   const [newSubName, setNewSubName] = useState("");
-  const [addingSub, setAddingSub]   = useState(false);
-  const [toggling, setToggling]     = useState({});
+  const [addingSub, setAddingSub] = useState(false);
+  const [toggling, setToggling] = useState({});
 
   const inputCls = "w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm bg-gray-50 focus:border-[#C9A24D] focus:bg-white focus:outline-none transition-all";
 
   const fetchCourses = async () => {
     setLoading(true);
     try { const r = await courseApi.getAllAdmin(); setCourses(r.courses || []); }
-    catch {} finally { setLoading(false); }
+    catch { } finally { setLoading(false); }
   };
 
   useEffect(() => { fetchCourses(); }, []);
@@ -1288,7 +1342,7 @@ function CoursesPage() {
     setView("detail");
     setSubLoading(true);
     try { const r = await subjectApi.getByCourse(course._id); setSubjects(r.subjects || []); }
-    catch {} finally { setSubLoading(false); }
+    catch { } finally { setSubLoading(false); }
   };
 
   const goList = () => { setView("list"); setSelected(null); };
@@ -1355,7 +1409,7 @@ function CoursesPage() {
   if (view === "add") return (
     <div>
       <button onClick={() => { goList(); setFormMsg({ type: "", text: "" }); }}
-              className="flex items-center gap-2 text-sm text-gray-400 hover:text-[#0f172a] mb-6 transition-colors">
+        className="flex items-center gap-2 text-sm text-gray-400 hover:text-[#0f172a] mb-6 transition-colors">
         ← Back to Courses
       </button>
       <h1 className="font-serif text-3xl text-[#0f172a] mb-2">Add New Course</h1>
@@ -1446,11 +1500,10 @@ function CoursesPage() {
             <button
               onClick={(e) => handleTogglePublish(selected._id, e)}
               disabled={!!toggling[selected._id]}
-              className={`px-4 py-2 rounded-lg text-xs font-bold transition-colors ${
-                selected.isPublished
-                  ? "bg-green-100 text-green-700 hover:bg-green-200"
-                  : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-              }`}
+              className={`px-4 py-2 rounded-lg text-xs font-bold transition-colors ${selected.isPublished
+                ? "bg-green-100 text-green-700 hover:bg-green-200"
+                : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                }`}
             >
               {toggling[selected._id] ? "…" : selected.isPublished ? "✅ Published — Click to Unpublish" : "⚪ Draft — Click to Publish"}
             </button>
@@ -1576,11 +1629,10 @@ function CoursesPage() {
                   <button
                     onClick={(e) => handleTogglePublish(course._id, e)}
                     disabled={!!toggling[course._id]}
-                    className={`flex-1 text-xs font-semibold py-2 rounded-lg transition-colors ${
-                      course.isPublished
-                        ? "bg-red-50 text-red-600 hover:bg-red-100"
-                        : "bg-green-50 text-green-700 hover:bg-green-100"
-                    }`}
+                    className={`flex-1 text-xs font-semibold py-2 rounded-lg transition-colors ${course.isPublished
+                      ? "bg-red-50 text-red-600 hover:bg-red-100"
+                      : "bg-green-50 text-green-700 hover:bg-green-100"
+                      }`}
                   >
                     {toggling[course._id] ? "…" : course.isPublished ? "Unpublish" : "Publish"}
                   </button>
@@ -1601,7 +1653,7 @@ function CoursesPage() {
 }
 
 export default function AdminDashboard({ onLogout }) {
-  const { user }        = useAuth();
+  const { user } = useAuth();
   const [activePath, setActivePath] = useState("overview");
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -1614,16 +1666,16 @@ export default function AdminDashboard({ onLogout }) {
   const pageProps = { searchQuery, onNavigate: handleNavigate };
 
   const PAGE_MAP = {
-    overview:    () => <OverviewPage    {...pageProps} />,
-    interns:     () => <InternsPage     {...pageProps} />,
+    overview: () => <OverviewPage    {...pageProps} />,
+    interns: () => <InternsPage     {...pageProps} />,
     usercontrol: () => <UserControlPage {...pageProps} />,
-    requests:    () => <CaseRequestsPage />,
-    allcases:    () => <AllCasesPage    {...pageProps} />,
-    upcoming:    () => <UpcomingHearingsPage />,
-    createcase:  () => <CreateCasePage />,
-    blogs:       () => <BlogsPage />,
-    courses:     () => <CoursesPage />,
-    audit:       () => <AuditPage />,
+    requests: () => <CaseRequestsPage />,
+    allcases: () => <AllCasesPage    {...pageProps} />,
+    upcoming: () => <UpcomingHearingsPage />,
+    createcase: () => <CreateCasePage />,
+    blogs: () => <BlogsPage />,
+    courses: () => <CoursesPage />,
+    audit: () => <AuditPage />,
   };
 
   const ActivePage = PAGE_MAP[activePath] || PAGE_MAP.overview;
@@ -1636,7 +1688,7 @@ export default function AdminDashboard({ onLogout }) {
       userRole="Admin"
       userImg="https://randomuser.me/api/portraits/men/32.jpg"
       searchPlaceholder="Search cases, interns, clients…"
-      onProfileClick={() => {}}
+      onProfileClick={() => { }}
       menuGroups={MENU_GROUPS}
       activePath={activePath}
       onNavigate={handleNavigate}

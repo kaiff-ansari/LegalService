@@ -12,6 +12,7 @@ const createCase = async (req, res) => {
             judge,
             court,
             caseDate,
+            caseFileDate,
             nextDate,
             deal,
             stageCase,
@@ -55,6 +56,7 @@ const createCase = async (req, res) => {
             judge,
             court,
             caseDate,
+            caseFileDate,
             deal,
             stageCase,
             client,
@@ -214,7 +216,9 @@ const getAllCases = async (req, res) => {
         const cases = await caseModel.find()
             .populate("client", "username email")
             .populate("assignedTo", "username email role")
-            .populate("createdBy", "username email");
+            .populate("createdBy", "username email")
+            .populate("caseFiles.uploadedBy", "username email role")
+            .populate("legalResources.uploadedBy", "username email role");
 
         res.status(200).json({
             message: "Cases fetched successfully",
@@ -241,7 +245,9 @@ const getCaseById = async (req, res) => {
         const singleCase = await caseModel.findById(req.params.id)
             .populate("client", "username email")
             .populate("assignedTo", "username email role")
-            .populate("createdBy", "username email");
+            .populate("createdBy", "username email")
+            .populate("caseFiles.uploadedBy", "username email role")
+            .populate("legalResources.uploadedBy", "username email role");
 
         if (!singleCase) {
             return res.status(404).json({

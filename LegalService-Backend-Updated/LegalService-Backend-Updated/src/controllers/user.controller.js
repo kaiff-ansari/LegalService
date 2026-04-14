@@ -1,10 +1,11 @@
 import userModel from "../models/user.model.js";
 import bcrypt from "bcryptjs";
+import { createLog } from "./log.controller.js";
 
 
 const createUser = async (req, res) => {
     try {
-        const { username, email, password, role } = req.body;
+        const { username, email, password, role, phone, address, pincode } = req.body;
 
         if (!username || !email || !password || !role) {
             return res.status(400).json({
@@ -12,6 +13,12 @@ const createUser = async (req, res) => {
             });
         }
 
+        const contactRequiredRoles = ["intern", "associate", "student"];
+        if (contactRequiredRoles.includes(role) && (!phone || !address || !pincode)) {
+            return res.status(400).json({
+                message: "Phone, address and pincode are required for intern, associate, and student accounts"
+            });
+        }
 
         const adminAllowedRoles = ["client", "intern", "associate", "student"];
 
@@ -44,7 +51,10 @@ const createUser = async (req, res) => {
             username,
             email,
             password: hashedPassword,
-            role
+            role,
+            phone,
+            address,
+            pincode
         });
 
         await user.save();
